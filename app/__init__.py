@@ -2,7 +2,7 @@ from pathlib import Path
 
 from flask import Flask
 
-from app import db
+from app import auth, db
 
 
 def create_app(config=None):
@@ -17,5 +17,6 @@ def create_app(config=None):
         app.config.update(config)
 
     db.init_app(app)
+    app.register_blueprint(auth.bp)
 
     return app

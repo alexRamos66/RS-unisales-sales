@@ -6,6 +6,15 @@
     <title>{% block titol %}UniSales{% endblock %}</title>
 </head>
 <body>
+    {% with missatges = get_flashed_messages() %}
+        {% if missatges %}
+        <ul class="missatges">
+            {% for missatge in missatges %}
+            <li>{{ missatge }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    {% endwith %}
     {% block contingut %}{% endblock %}
 </body>
 </html>
