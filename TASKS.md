@@ -18,7 +18,7 @@
 - [x] Tasca 1.11: Crear `tests/test_admin.py` amb les proves de GS-10, GS-11 i GS-12. (RF-12, RF-13, RF-14)
 - [x] Tasca 1.12: Implementar `app/sales.py` amb la ruta `/sales` que llista les sales actives ordenades per nom amb capacitat i equipament, i la seva plantilla. (RF-15)
 - [x] Tasca 1.13: Crear `tests/test_sales.py` amb les proves de GS-13 i GS-14. (RF-15)
-- [ ] Tasca 1.14: Executar tots els tests (`python3 -m pytest tests`) i comprovar que passen. Després l'usuari fa push perquè Alexandre i Alex puguin començar. (tots els de Luka)
+- [x] Tasca 1.14: Executar tots els tests (`python3 -m pytest tests`) i comprovar que passen. Després l'usuari fa push perquè Alexandre i Alex puguin començar. (tots els de Luka)
 
 ### Bloc Alexandre: reserves
 (pendent, tasques 1.20 en endavant, no es poden començar fins que acabi la 1.14)
