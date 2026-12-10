@@ -86,3 +86,52 @@ def test_gs06_registre_amb_contrasenya_curta(app, client):
         ).fetchone()
 
     assert usuari is None
+
+
+def test_gs07_inici_de_sessio_correcte(app, client):
+    _crear_usuari(app, "Anna", "anna@uab.cat", "clau12345")
+
+    resposta = client.post(
+        "/login",
+        data={"email": "anna@uab.cat", "contrasenya": "clau12345"},
+    )
+
+    assert resposta.status_code == 302
+    assert resposta.headers["Location"].endswith("/sales")
+
+    with client.session_transaction() as sessio:
+        assert "usuari_id" in sessio
+
+
+def test_gs08_inici_de_sessio_amb_dades_incorrectes(app, client):
+    _crear_usuari(app, "Anna", "anna@uab.cat", "clau12345")
+
+    resposta = client.post(
+        "/login",
+        data={"email": "anna@uab.cat", "contrasenya": "altra12345"},
+    )
+
+    assert "Error: correu o contrasenya incorrectes" in resposta.get_data(
+        as_text=True
+    )
+
+    with client.session_transaction() as sessio:
+        assert "usuari_id" not in sessio
+
+
+def test_gs09_tancar_sessio(app, client):
+    _crear_usuari(app, "Anna", "anna@uab.cat", "clau12345")
+    client.post(
+        "/login",
+        data={"email": "anna@uab.cat", "contrasenya": "clau12345"},
+    )
+
+    resposta = client.get("/logout")
+
+    assert resposta.status_code == 302
+    assert resposta.headers["Location"].endswith("/login")
+
+    with client.session_transaction() as sessio:
+        missatges = [text for _, text in sessio.get("_flashes", [])]
+        assert "Sessió tancada" in missatges
+        assert "usuari_id" not in sessio
