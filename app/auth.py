@@ -1,6 +1,9 @@
+from functools import wraps
+
 from flask import (
     Blueprint,
     flash,
+    g,
     redirect,
     render_template,
     request,
@@ -12,6 +15,40 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from app.db import get_db
 
 bp = Blueprint("auth", __name__)
+
+
+def get_usuari_actual():
+    usuari_id = session.get("usuari_id")
+    if usuari_id is None:
+        return None
+    if "usuari" not in g:
+        g.usuari = get_db().execute(
+            "SELECT * FROM usuari WHERE id = ?", (usuari_id,)
+        ).fetchone()
+    return g.usuari
+
+
+def login_required(vista):
+    @wraps(vista)
+    def embolcall(**kwargs):
+        if "usuari_id" not in session:
+            return redirect(url_for("auth.login"))
+        return vista(**kwargs)
+
+    return embolcall
+
+
+def admin_required(vista):
+    @wraps(vista)
+    def embolcall(**kwargs):
+        usuari = get_usuari_actual()
+        if usuari is None:
+            return redirect(url_for("auth.login"))
+        if usuari["rol"] != "admin":
+            return "Accés no permès", 403
+        return vista(**kwargs)
+
+    return embolcall
 
 
 @bp.route("/registre", methods=("GET", "POST"))
