@@ -5,7 +5,7 @@
 ## Increment 1: MVP
 
 ### Bloc Luka: base, usuaris i sales
-- [ ] Tasca 1.1: Crear l'estructura (`app/`, `app/templates/`, `app/static/`, `tests/`, `data/`), `run.py` i `create_app(config)` a `app/__init__.py` amb una plantilla `base.html` mínima. (RNF-02)
+- [x] Tasca 1.1: Crear l'estructura (`app/`, `app/templates/`, `app/static/`, `tests/`, `data/`), `run.py` i `create_app(config)` a `app/__init__.py` amb una plantilla `base.html` mínima. (RNF-02)
 - [ ] Tasca 1.2: Escriure `app/schema.sql` amb les taules `usuari`, `sala`, `equipament`, `sala_equipament` i `reserva` segons el classDiagram de la secció 3.1. (RF-01, RF-02)
 - [ ] Tasca 1.3: Implementar `app/db.py` amb la connexió i la creació automàtica de la base de dades si no existeix en arrencar. (RF-01, RF-02, RNF-01)
 - [ ] Tasca 1.4: Afegir a `app/db.py` les dades inicials: 6 sales, 3 equipaments i l'usuari `admin@unisales.cat` amb contrasenya `admin1234` (guardada amb hash). (RF-03, RF-08)
