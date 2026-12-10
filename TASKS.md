@@ -9,7 +9,7 @@
 - [x] Tasca 1.2: Escriure `app/schema.sql` amb les taules `usuari`, `sala`, `equipament`, `sala_equipament` i `reserva` segons el classDiagram de la secció 3.1. (RF-01, RF-02)
 - [x] Tasca 1.3: Implementar `app/db.py` amb la connexió i la creació automàtica de la base de dades si no existeix en arrencar. (RF-01, RF-02, RNF-01)
 - [x] Tasca 1.4: Afegir a `app/db.py` les dades inicials: 6 sales, 3 equipaments i l'usuari `admin@unisales.cat` amb contrasenya `admin1234` (guardada amb hash). (RF-03, RF-08)
-- [ ] Tasca 1.5: Crear `tests/conftest.py` amb una app i una base de dades temporals, i les proves de GS-01 i GS-02 a `tests/test_db.py`. (RF-01, RF-02, RF-03, RNF-02)
+- [x] Tasca 1.5: Crear `tests/conftest.py` amb una app i una base de dades temporals, i les proves de GS-01 i GS-02 a `tests/test_db.py`. (RF-01, RF-02, RF-03, RNF-02)
 - [ ] Tasca 1.6: Implementar el registre a `app/auth.py` (ruta `/registre`, validacions i hash de la contrasenya) i la seva plantilla. (RF-04, RF-05, RF-06, RF-07, RF-08)
 - [ ] Tasca 1.7: Crear les proves de GS-03, GS-04, GS-05 i GS-06 a `tests/test_auth.py`. (RF-04 a RF-08)
 - [ ] Tasca 1.8: Implementar inici i tancament de sessió (`/login`, `/logout`) amb la sessió de Flask i la seva plantilla. (RF-09, RF-10, RF-11)
