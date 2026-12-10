@@ -1,0 +1,24 @@
+UniSales - instruccions per executar l'aplicacio
+
+1. instal.lar dependencies (una sola vegada):
+   pip install -r requirements.txt
+
+2. arrencar l'aplicacio des de l'arrel del projecte:
+   python3 run.py
+
+   la primera vegada es crea sol el fitxer data/unisales.db amb sales d'exemple
+   i l'usuari administrador.
+
+3. obrir al navegador:
+   http://localhost:5000
+
+usuari administrador (dades inicials):
+   correu: admin@unisales.cat
+   contrasenya: admin1234
+
+els estudiants es registren des de http://localhost:5000/registre
+
+executar els tests:
+   python3 -m pytest tests
+
+(nota: la contrasenya de l'admin es la que posa la tasca 1.4, si es canvia, canviar-la tambe aqui)
