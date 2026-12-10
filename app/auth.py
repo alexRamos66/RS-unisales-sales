@@ -1,5 +1,13 @@
-from flask import Blueprint, flash, redirect, render_template, request
-from werkzeug.security import generate_password_hash
+from flask import (
+    Blueprint,
+    flash,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.db import get_db
 
@@ -35,8 +43,37 @@ def registre():
             )
             db.commit()
             flash("Compte creat correctament")
-            return redirect("/login")
+            return redirect(url_for("auth.login"))
 
         flash(error)
 
     return render_template("auth/registre.html")
+
+
+@bp.route("/login", methods=("GET", "POST"))
+def login():
+    if request.method == "POST":
+        email = request.form.get("email", "").strip()
+        contrasenya = request.form.get("contrasenya", "")
+
+        usuari = get_db().execute(
+            "SELECT * FROM usuari WHERE email = ?", (email,)
+        ).fetchone()
+
+        if usuari is None or not check_password_hash(
+            usuari["contrasenya_hash"], contrasenya
+        ):
+            flash("Error: correu o contrasenya incorrectes")
+        else:
+            session.clear()
+            session["usuari_id"] = usuari["id"]
+            return redirect("/sales")
+
+    return render_template("auth/login.html")
+
+
+@bp.route("/logout")
+def logout():
+    session.clear()
+    flash("Sessió tancada")
+    return redirect(url_for("auth.login"))

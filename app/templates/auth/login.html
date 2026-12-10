@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block titol %}Inici de sessió · UniSales{% endblock %}
+
+{% block contingut %}
+<h1>Inici de sessió</h1>
+<form method="post">
+    <label for="email">Correu</label>
+    <input type="email" id="email" name="email" required>
+
+    <label for="contrasenya">Contrasenya</label>
+    <input type="password" id="contrasenya" name="contrasenya" required>
+
+    <button type="submit">Iniciar sessió</button>
+</form>
+{% endblock %}
