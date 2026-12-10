@@ -4,4 +4,22 @@
 
 {% block contingut %}
 <h1>Sales</h1>
+<table>
+    <thead>
+        <tr>
+            <th>Nom</th>
+            <th>Capacitat</th>
+            <th>Equipament</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for sala in sales %}
+        <tr>
+            <td>{{ sala.nom }}</td>
+            <td>{{ sala.capacitat }}</td>
+            <td>{{ sala.equipaments | join(', ') }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
 {% endblock %}
