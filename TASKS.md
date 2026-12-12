@@ -22,7 +22,7 @@
 
 ### Bloc Alexandre: reserves
 (no es poden començar fins que acabi la 1.14)
-- [ ] Tasca 1.20: Crear el blueprint `reserves` a `app/reserves.py`, registrar-lo a `create_app` i afegir una funció `ara()` que retorni la data i hora actuals, o la de `app.config['ARA']` si existeix, perquè els tests puguin fixar-la. (RNF-02)
+- [x] Tasca 1.20: Crear el blueprint `reserves` a `app/reserves.py`, registrar-lo a `create_app` i afegir una funció `ara()` que retorni la data i hora actuals, o la de `app.config['ARA']` si existeix, perquè els tests puguin fixar-la. (RNF-02)
 - [ ] Tasca 1.21: Implementar la ruta `/reserves` (amb `login_required`) que llista les reserves de l'estudiant ordenades per data i hora d'inici, amb sala, data, franja i estat, i la seva plantilla. Afegir l'enllaç a `base.html`. (RF-27)
 - [ ] Tasca 1.22: Crear `tests/test_reserves.py` amb la prova de GS-28. (RF-27)
 - [ ] Tasca 1.23: Implementar la ruta `/reserves/nova` amb el formulari (sala activa, data, hora d'inici i hora de fi), la creació de la reserva amb estat `activa` i les validacions de camps buits, hores, horari, data passada i sala no disponible. (RF-20 a RF-25)
