@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block titol %}Reserves · UniSales{% endblock %}
+
+{% block contingut %}
+<h1>Les meves reserves</h1>
+<p><a href="{{ url_for('reserves.nova') }}">Nova reserva</a></p>
+<table>
+    <thead>
+        <tr>
+            <th>Sala</th>
+            <th>Data</th>
+            <th>Franja</th>
+            <th>Estat</th>
+            <th>Accions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for reserva in reserves %}
+        <tr>
+            <td>{{ reserva.sala }}</td>
+            <td>{{ reserva.data }}</td>
+            <td>{{ reserva.franja }}</td>
+            <td>{{ reserva.estat }}</td>
+            <td>
+                {% if reserva.estat == 'activa' %}
+                <form method="post" action="{{ url_for('reserves.cancelar', reserva_id=reserva.id) }}">
+                    <button type="submit">Cancel·lar</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -6,6 +6,11 @@
     <title>{% block titol %}UniSales{% endblock %}</title>
 </head>
 <body>
+    {% if session.get('usuari_id') %}
+    <nav>
+        <a href="{{ url_for('reserves.llistat') }}">Reserves</a>
+    </nav>
+    {% endif %}
     {% with missatges = get_flashed_messages() %}
         {% if missatges %}
         <ul class="missatges">

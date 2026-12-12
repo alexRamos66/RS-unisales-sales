@@ -23,15 +23,15 @@
 ### Bloc Alexandre: reserves
 (no es poden començar fins que acabi la 1.14)
 - [x] Tasca 1.20: Crear el blueprint `reserves` a `app/reserves.py`, registrar-lo a `create_app` i afegir una funció `ara()` que retorni la data i hora actuals, o la de `app.config['ARA']` si existeix, perquè els tests puguin fixar-la. (RNF-02)
-- [ ] Tasca 1.21: Implementar la ruta `/reserves` (amb `login_required`) que llista les reserves de l'estudiant ordenades per data i hora d'inici, amb sala, data, franja i estat, i la seva plantilla. Afegir l'enllaç a `base.html`. (RF-27)
-- [ ] Tasca 1.22: Crear `tests/test_reserves.py` amb la prova de GS-28. (RF-27)
-- [ ] Tasca 1.23: Implementar la ruta `/reserves/nova` amb el formulari (sala activa, data, hora d'inici i hora de fi), la creació de la reserva amb estat `activa` i les validacions de camps buits, hores, horari, data passada i sala no disponible. (RF-20 a RF-25)
-- [ ] Tasca 1.24: Afegir a `tests/test_reserves.py` les proves de GS-20 a GS-25. (RF-20 a RF-25)
-- [ ] Tasca 1.25: Afegir a la creació la comprovació de solapament amb les reserves `activa` de la mateixa sala i el mateix dia. (RF-26)
-- [ ] Tasca 1.26: Afegir a `tests/test_reserves.py` les proves de GS-26 i GS-27. (RF-20, RF-26)
-- [ ] Tasca 1.27: Implementar la ruta `/reserves/<id>/cancelar` (POST) que cancel·la una reserva `activa` de l'estudiant i respon 403 si la reserva no és seva. Afegir el botó de cancel·lar al llistat. (RF-28, RF-29)
-- [ ] Tasca 1.28: Afegir a `tests/test_reserves.py` les proves de GS-29 i GS-30. (RF-28, RF-29)
-- [ ] Tasca 1.29: Executar tots els tests (`python3 -m pytest tests`) i comprovar que passen, també els del bloc de Luka (no regressió). (RF-20 a RF-29)
+- [x] Tasca 1.21: Implementar la ruta `/reserves` (amb `login_required`) que llista les reserves de l'estudiant ordenades per data i hora d'inici, amb sala, data, franja i estat, i la seva plantilla. Afegir l'enllaç a `base.html`. (RF-27)
+- [x] Tasca 1.22: Crear `tests/test_reserves.py` amb la prova de GS-28. (RF-27)
+- [x] Tasca 1.23: Implementar la ruta `/reserves/nova` amb el formulari (sala activa, data, hora d'inici i hora de fi), la creació de la reserva amb estat `activa` i les validacions de camps buits, hores, horari, data passada i sala no disponible. (RF-20 a RF-25)
+- [x] Tasca 1.24: Afegir a `tests/test_reserves.py` les proves de GS-20 a GS-25. (RF-20 a RF-25)
+- [x] Tasca 1.25: Afegir a la creació la comprovació de solapament amb les reserves `activa` de la mateixa sala i el mateix dia. (RF-26)
+- [x] Tasca 1.26: Afegir a `tests/test_reserves.py` les proves de GS-26 i GS-27. (RF-20, RF-26)
+- [x] Tasca 1.27: Implementar la ruta `/reserves/<id>/cancelar` (POST) que cancel·la una reserva `activa` de l'estudiant i respon 403 si la reserva no és seva. Afegir el botó de cancel·lar al llistat. (RF-28, RF-29)
+- [x] Tasca 1.28: Afegir a `tests/test_reserves.py` les proves de GS-29 i GS-30. (RF-28, RF-29)
+- [x] Tasca 1.29: Executar tots els tests (`python3 -m pytest tests`) i comprovar que passen, també els del bloc de Luka (no regressió). (RF-20 a RF-29)
 
 ### Bloc Alex: administració i acabat visual
 (pendent, tasques 1.40 en endavant, no es poden començar fins que acabi la 1.14)
@@ -46,7 +46,7 @@
 - [ ] Tasca 2.5: Executar tots els tests i comprovar que els escenaris de l'increment 1 continuen passant (no regressió). Escriure `instruccions.txt`.
 
 ### Bloc Alexandre: normes d'ús
-- [ ] Tasca 2.20: Afegir a la creació de reserves les validacions de durada màxima de 2 hores i d'antelació màxima de 14 dies. (RF-30, RF-32)
+- [x] Tasca 2.20: Afegir a la creació de reserves les validacions de durada màxima de 2 hores i d'antelació màxima de 14 dies. (RF-30, RF-32)
 - [ ] Tasca 2.21: Afegir a `tests/test_reserves.py` les proves de GS-31 i GS-33. (RF-30, RF-32)
 - [ ] Tasca 2.22: Afegir a la creació de reserves el límit de 3 reserves `activa` per estudiant i la comprovació de solapament amb altres reserves `activa` del mateix estudiant en qualsevol sala. (RF-31, RF-34)
 - [ ] Tasca 2.23: Afegir a `tests/test_reserves.py` les proves de GS-32 i GS-35. (RF-31, RF-34)

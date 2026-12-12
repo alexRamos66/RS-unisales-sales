@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block titol %}Nova reserva · UniSales{% endblock %}
+
+{% block contingut %}
+<h1>Nova reserva</h1>
+<form method="post">
+    <label for="sala">Sala</label>
+    <select id="sala" name="sala" required>
+        <option value="">-- Selecciona una sala --</option>
+        {% for sala in sales %}
+        <option value="{{ sala.id }}">{{ sala.nom }}</option>
+        {% endfor %}
+    </select>
+
+    <label for="data">Data</label>
+    <input type="date" id="data" name="data" required>
+
+    <label for="hora_inici">Hora d'inici</label>
+    <input type="number" id="hora_inici" name="hora_inici" min="8" max="21" required>
+
+    <label for="hora_fi">Hora de fi</label>
+    <input type="number" id="hora_fi" name="hora_fi" min="8" max="21" required>
+
+    <button type="submit">Reservar</button>
+</form>
+{% endblock %}
