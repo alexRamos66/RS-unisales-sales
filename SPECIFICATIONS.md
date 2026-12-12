@@ -17,7 +17,17 @@ UniSales és una aplicació web per reservar sales d'estudi d'una facultat. Els 
 - US-05: Com a estudiant, vull filtrar les sales per capacitat mínima i per equipament per tal de trobar ràpid una sala adequada al meu grup.
 
 ### Alexandre: reserves
-(pendent, ho escriu Alexandre amb US-20 en endavant)
+#### Iteració 1
+- US-20: Com a estudiant, vull reservar una sala indicant el dia i la franja horària per tal de tenir un lloc garantit on estudiar.
+- US-21: Com a estudiant, vull saber per què no s'ha pogut fer una reserva per tal de corregir les dades i tornar-ho a provar.
+- US-22: Com a estudiant, vull veure la llista de les meves reserves per tal de recordar quan i on tinc sala.
+- US-23: Com a estudiant, vull cancel·lar una reserva meva per tal d'alliberar la sala si ja no la necessito.
+#### Iteració 2
+- US-24: Com a estudiant, vull que cada reserva tingui una durada màxima i que ningú pugui acumular massa reserves actives per tal que tots els estudiants tinguin l'oportunitat de reservar.
+- US-25: Com a estudiant, vull poder reservar fins a 14 dies abans per tal de planificar l'estudi sense que les sales quedin bloquejades amb molta antelació.
+- US-26: Com a estudiant, vull que les reserves ja passades apareguin com a completades per tal de distingir-les de les que encara tinc pendents.
+- US-27: Com a estudiant, vull que el sistema no em deixi tenir dues reserves a la mateixa hora en sales diferents per tal de no ocupar sales que no puc fer servir.
+- US-28: Com a estudiant, vull que qui cancel·la una reserva amb menys d'una hora d'antelació tingui una penalització per tal que les sales no quedin buides a l'últim moment.
 
 ### Alex: administració i estadístiques
 (pendent, ho escriu Alex amb US-40 en endavant)
@@ -34,6 +44,7 @@ classDiagram
         +string contrasenya_hash
         +string rol
         +string data_alta
+        +string penalitzat_fins
     }
     class Sala {
         +int id
@@ -66,9 +77,38 @@ notes del model:
 - `estat` de la reserva pot ser `activa`, `cancel·lada` o `completada`.
 - la relació sala-equipament és molts a molts, a la base de dades és la taula `sala_equipament`.
 - les sales tenen `activa` per poder-les amagar sense esborrar les reserves antigues.
+- `penalitzat_fins` de l'usuari és una data `AAAA-MM-DD` o buida; mentre no ha passat, l'estudiant només pot tenir 1 reserva activa.
 
 ### 3.2 Diagrama de seqüència (sequenceDiagram)
-(pendent, Alexandre: crear una reserva)
+Crear una reserva (RF-20 a RF-26, RF-30 a RF-32, RF-34, RF-36, RF-37).
+```mermaid
+sequenceDiagram
+    actor E as Estudiant
+    participant N as Navegador
+    participant R as Blueprint reserves
+    participant BD as Base de dades
+
+    E->>N: omple sala, data, hora d'inici i hora de fi
+    N->>R: POST /reserves/nova
+    R->>R: valida camps, hores, horari, data i antelació
+    R->>BD: SELECT sala per id
+    BD-->>R: sala (o cap)
+    R->>BD: SELECT reserves actives de la sala i de l'estudiant aquell dia
+    BD-->>R: reserves trobades
+    R->>BD: SELECT penalitzat_fins i nombre de reserves actives de l'estudiant
+    BD-->>R: dades de l'estudiant
+    alt alguna condició d'error es compleix
+        R-->>N: formulari amb el primer missatge d'error
+        N-->>E: mostra l'error
+    else totes les condicions són correctes
+        R->>BD: INSERT reserva amb estat 'activa'
+        BD-->>R: id de la nova reserva
+        R-->>N: redirecció a /reserves
+        N->>R: GET /reserves
+        R-->>N: llista de reserves
+        N-->>E: mostra "Reserva creada correctament"
+    end
+```
 
 ### 3.3 Diagrama d'estats (stateDiagram-v2)
 (pendent, Alex: cicle de vida d'una reserva)
@@ -102,8 +142,27 @@ notes del model:
 - RNF-01 : El sistema UniSales ha d'executar totes les consultes SQL amb paràmetres, sense concatenar text d'entrada de l'usuari.
 - RNF-02 : El sistema UniSales ha de poder-se provar amb una base de dades temporal diferent de `data/unisales.db`.
 
-### Alexandre: reserves
-(pendent, RF-20 en endavant)
+### Alexandre, iteració 1 (v1.0)
+- RF-20 : El sistema UniSales ha de proveir a l'estudiant la capacitat de crear una reserva des de `/reserves/nova` indicant la sala, la data, l'hora d'inici i l'hora de fi, i ha de guardar-la amb estat `activa` i redirigir-lo a `/reserves` amb el missatge `Reserva creada correctament`.
+- RF-21 : Si la sala, la data, l'hora d'inici o l'hora de fi de la reserva estan buides, el sistema UniSales ha de mostrar el missatge `Error: tots els camps són obligatoris` i no ha de crear cap reserva.
+- RF-22 : Si l'hora de fi no és posterior a l'hora d'inici, el sistema UniSales ha de mostrar el missatge `Error: l'hora de fi ha de ser posterior a l'hora d'inici` i no ha de crear cap reserva.
+- RF-23 : Si l'hora d'inici és anterior a les 8 o l'hora de fi és posterior a les 21, el sistema UniSales ha de mostrar el missatge `Error: l'horari de reserva és de 8 a 21` i no ha de crear cap reserva.
+- RF-24 : Si la data i l'hora d'inici de la reserva ja han passat, el sistema UniSales ha de mostrar el missatge `Error: no es pot reservar en una data passada` i no ha de crear cap reserva.
+- RF-25 : Si la sala no existeix o no està activa, el sistema UniSales ha de mostrar el missatge `Error: la sala no està disponible` i no ha de crear cap reserva.
+- RF-26 : Si la sala ja té una reserva `activa` el mateix dia que se solapa amb la franja demanada (una comença abans que acabi l'altra), el sistema UniSales ha de mostrar el missatge `Error: la sala ja està reservada en aquesta franja` i no ha de crear cap reserva.
+- RF-27 : El sistema UniSales ha de proveir a l'estudiant la capacitat de veure a `/reserves` la llista de les seves reserves, ordenada per data i hora d'inici, amb la sala, la data, la franja horària i l'estat de cada una.
+- RF-28 : El sistema UniSales ha de proveir a l'estudiant la capacitat de cancel·lar una reserva seva amb estat `activa` des de `/reserves/<id>/cancelar`, i ha de canviar-ne l'estat a `cancel·lada` i redirigir-lo a `/reserves` amb el missatge `Reserva cancel·lada correctament`.
+- RF-29 : Si un estudiant intenta cancel·lar una reserva que no és seva, el sistema UniSales ha de respondre amb el codi 403 i el missatge `Accés no permès` i no ha de modificar la reserva.
+
+### Alexandre, iteració 2 (v2.0)
+- RF-30 : Si la reserva dura més de 2 hores, el sistema UniSales ha de mostrar el missatge `Error: una reserva no pot durar més de 2 hores` i no ha de crear cap reserva.
+- RF-31 : Si l'estudiant ja té 3 reserves amb estat `activa`, el sistema UniSales ha de mostrar el missatge `Error: ja tens el màxim de reserves actives` i no ha de crear cap reserva.
+- RF-32 : Si la data de la reserva és més de 14 dies posterior a la data d'avui, el sistema UniSales ha de mostrar el missatge `Error: només es pot reservar amb 14 dies d'antelació com a màxim` i no ha de crear cap reserva.
+- RF-33 : Quan l'estudiant demana `/reserves`, el sistema UniSales ha de canviar a `completada` l'estat de les seves reserves `activa` la data i l'hora de fi de les quals ja han passat.
+- RF-34 : Si l'estudiant ja té una reserva `activa`, en qualsevol sala, que se solapa amb la franja demanada, el sistema UniSales ha de mostrar el missatge `Error: ja tens una reserva en aquesta franja` i no ha de crear cap reserva.
+- RF-35 : Si un estudiant cancel·la una reserva quan falta menys d'una hora per a l'hora d'inici, el sistema UniSales ha de cancel·lar-la, ha de guardar a `penalitzat_fins` de l'estudiant la data d'avui més 7 dies i ha de mostrar el missatge `Reserva cancel·lada. Penalització: durant 7 dies només pots tenir 1 reserva activa`.
+- RF-36 : Si l'estudiant té `penalitzat_fins` igual o posterior a la data d'avui i ja té 1 reserva amb estat `activa`, el sistema UniSales ha de mostrar el missatge `Error: estàs penalitzat i només pots tenir 1 reserva activa` i no ha de crear cap reserva.
+- RF-37 : El sistema UniSales ha de comprovar les condicions d'error de la creació d'una reserva en l'ordre dels requisits (RF-21 a RF-26, RF-30 a RF-32, RF-34 i RF-36) i ha de mostrar només el primer error trobat.
 
 ### Alex: administració i estadístiques
 (pendent, RF-40 en endavant)
@@ -230,8 +289,153 @@ notes del model:
   quan demana `/sales?capacitat_min=-3`
   aleshores el sistema mostra `Error: la capacitat mínima ha de ser un enter positiu`.
 
-### Alexandre: reserves
-(pendent, GS-20 en endavant)
+### Alexandre, iteració 1 (v1.0)
+En tots els escenaris d'aquest bloc la data i l'hora actuals estan fixades.
+
+- GS-20: Reserva correcta (RF-20)
+  Atès que avui és 2026-03-10 a les 9:00
+  i la sala A101 està activa i no té cap reserva
+  i l'estudiant Anna té la sessió iniciada
+  quan envia el formulari de `/reserves/nova` amb sala A101, data 2026-03-11, hora d'inici 10 i hora de fi 12
+  aleshores el sistema crea la reserva amb estat `activa`
+  i la redirigeix a `/reserves` amb el missatge `Reserva creada correctament`.
+
+- GS-21: Reserva amb camps buits (RF-21)
+  Atès que l'estudiant Anna té la sessió iniciada
+  quan envia el formulari de `/reserves/nova` amb sala A101, data 2026-03-11, hora d'inici 10 i l'hora de fi buida
+  aleshores el sistema mostra `Error: tots els camps són obligatoris`
+  i no es crea cap reserva.
+
+- GS-22: Hora de fi no posterior a l'inici (RF-22)
+  Atès que l'estudiant Anna té la sessió iniciada
+  quan envia el formulari de `/reserves/nova` amb sala A101, data 2026-03-11, hora d'inici 12 i hora de fi 12
+  aleshores el sistema mostra `Error: l'hora de fi ha de ser posterior a l'hora d'inici`
+  i no es crea cap reserva.
+
+- GS-23: Reserva fora d'horari (RF-23)
+  Atès que l'estudiant Anna té la sessió iniciada
+  quan envia el formulari de `/reserves/nova` amb sala A101, data 2026-03-11, hora d'inici 20 i hora de fi 22
+  aleshores el sistema mostra `Error: l'horari de reserva és de 8 a 21`
+  i no es crea cap reserva.
+
+- GS-24: Reserva en una data passada (RF-24)
+  Atès que avui és 2026-03-10 a les 9:00
+  i l'estudiant Anna té la sessió iniciada
+  quan envia el formulari de `/reserves/nova` amb sala A101, data 2026-03-09, hora d'inici 10 i hora de fi 11
+  aleshores el sistema mostra `Error: no es pot reservar en una data passada`
+  i no es crea cap reserva.
+
+- GS-25: Reserva d'una sala inactiva (RF-25)
+  Atès que la sala A102 té `activa` igual a 0
+  i l'estudiant Anna té la sessió iniciada
+  quan envia el formulari de `/reserves/nova` amb sala A102, data 2026-03-11, hora d'inici 10 i hora de fi 11
+  aleshores el sistema mostra `Error: la sala no està disponible`
+  i no es crea cap reserva.
+
+- GS-26: Sala ja reservada en la franja (RF-26)
+  Atès que l'estudiant Pau té una reserva `activa` de la sala A101 el 2026-03-11 de 10 a 12
+  i l'estudiant Anna té la sessió iniciada
+  quan envia el formulari de `/reserves/nova` amb sala A101, data 2026-03-11, hora d'inici 11 i hora de fi 13
+  aleshores el sistema mostra `Error: la sala ja està reservada en aquesta franja`
+  i no es crea cap reserva.
+
+- GS-27: Franges seguides no se solapen (RF-20, RF-26)
+  Atès que l'estudiant Pau té una reserva `activa` de la sala A101 el 2026-03-11 de 10 a 12
+  i l'estudiant Anna té la sessió iniciada
+  quan envia el formulari de `/reserves/nova` amb sala A101, data 2026-03-11, hora d'inici 12 i hora de fi 13
+  aleshores el sistema crea la reserva
+  i mostra `Reserva creada correctament`.
+
+- GS-28: Llistat de les meves reserves (RF-27)
+  Atès que l'estudiant Anna té una reserva de B201 el 2026-03-12 de 9 a 10 i una d'A101 el 2026-03-11 de 16 a 17
+  i l'estudiant Pau té una reserva d'A101 el 2026-03-11 de 10 a 11
+  i Anna té la sessió iniciada
+  quan demana `/reserves`
+  aleshores el sistema mostra primer la reserva d'A101 del 2026-03-11 i després la de B201 del 2026-03-12
+  i no mostra la reserva de Pau.
+
+- GS-29: Cancel·lar una reserva pròpia (RF-28)
+  Atès que avui és 2026-03-10 a les 9:00
+  i l'estudiant Anna té una reserva `activa` d'A101 el 2026-03-11 de 10 a 12
+  i té la sessió iniciada
+  quan cancel·la aquesta reserva des de `/reserves/<id>/cancelar`
+  aleshores l'estat de la reserva passa a `cancel·lada`
+  i el sistema la redirigeix a `/reserves` amb el missatge `Reserva cancel·lada correctament`.
+
+- GS-30: Cancel·lar una reserva d'un altre (RF-29)
+  Atès que l'estudiant Pau té una reserva `activa` d'A101 el 2026-03-11 de 10 a 12
+  i l'estudiant Anna té la sessió iniciada
+  quan Anna demana cancel·lar la reserva de Pau
+  aleshores el sistema respon amb el codi 403 i mostra `Accés no permès`
+  i la reserva de Pau continua `activa`.
+
+### Alexandre, iteració 2 (v2.0)
+- GS-31: Reserva de més de 2 hores (RF-30)
+  Atès que l'estudiant Anna té la sessió iniciada
+  quan envia el formulari de `/reserves/nova` amb sala A101, data 2026-03-11, hora d'inici 10 i hora de fi 13
+  aleshores el sistema mostra `Error: una reserva no pot durar més de 2 hores`
+  i no es crea cap reserva.
+
+- GS-32: Màxim de reserves actives (RF-31)
+  Atès que l'estudiant Anna té 3 reserves amb estat `activa`
+  i té la sessió iniciada
+  quan envia el formulari de `/reserves/nova` amb una franja lliure
+  aleshores el sistema mostra `Error: ja tens el màxim de reserves actives`
+  i continua tenint 3 reserves actives.
+
+- GS-33: Reserva amb massa antelació (RF-32)
+  Atès que avui és 2026-03-10
+  i l'estudiant Anna té la sessió iniciada
+  quan envia el formulari de `/reserves/nova` amb sala A101, data 2026-03-25, hora d'inici 10 i hora de fi 11
+  aleshores el sistema mostra `Error: només es pot reservar amb 14 dies d'antelació com a màxim`
+  i no es crea cap reserva.
+
+- GS-34: Reserves passades es completen (RF-33)
+  Atès que avui és 2026-03-10 a les 12:00
+  i l'estudiant Anna té una reserva `activa` d'A101 el 2026-03-10 de 9 a 11 i una de B201 el 2026-03-10 de 13 a 14
+  i té la sessió iniciada
+  quan demana `/reserves`
+  aleshores la reserva de 9 a 11 apareix amb estat `completada`
+  i la de 13 a 14 continua `activa`.
+
+- GS-35: Dues reserves a la mateixa hora en sales diferents (RF-34)
+  Atès que l'estudiant Anna té una reserva `activa` d'A101 el 2026-03-11 de 10 a 12
+  i té la sessió iniciada
+  quan envia el formulari de `/reserves/nova` amb sala B201, data 2026-03-11, hora d'inici 11 i hora de fi 12
+  aleshores el sistema mostra `Error: ja tens una reserva en aquesta franja`
+  i no es crea cap reserva.
+
+- GS-36: Cancel·lació amb menys d'una hora (RF-35)
+  Atès que avui és 2026-03-10 a les 10:30
+  i l'estudiant Anna té una reserva `activa` d'A101 el 2026-03-10 d'11 a 12
+  i té la sessió iniciada
+  quan cancel·la aquesta reserva
+  aleshores l'estat de la reserva passa a `cancel·lada`
+  i `penalitzat_fins` d'Anna és 2026-03-17
+  i el sistema mostra `Reserva cancel·lada. Penalització: durant 7 dies només pots tenir 1 reserva activa`.
+
+- GS-37: Estudiant penalitzat amb una reserva activa (RF-36)
+  Atès que avui és 2026-03-10
+  i l'estudiant Anna té `penalitzat_fins` igual a 2026-03-15 i 1 reserva `activa`
+  i té la sessió iniciada
+  quan envia el formulari de `/reserves/nova` amb una franja lliure
+  aleshores el sistema mostra `Error: estàs penalitzat i només pots tenir 1 reserva activa`
+  i no es crea cap reserva.
+
+- GS-38: Penalització acabada (RF-36)
+  Atès que avui és 2026-03-10
+  i l'estudiant Anna té `penalitzat_fins` igual a 2026-03-09 i 1 reserva `activa`
+  i té la sessió iniciada
+  quan envia el formulari de `/reserves/nova` amb una franja lliure
+  aleshores el sistema crea la reserva
+  i mostra `Reserva creada correctament`.
+
+- GS-39: Només es mostra el primer error (RF-37)
+  Atès que avui és 2026-03-10 a les 9:00
+  i l'estudiant Anna té la sessió iniciada
+  quan envia el formulari de `/reserves/nova` amb sala A101, data 2026-03-09, hora d'inici 12 i hora de fi 10
+  aleshores el sistema mostra `Error: l'hora de fi ha de ser posterior a l'hora d'inici`
+  i no mostra `Error: no es pot reservar en una data passada`.
 
 ### Alex: administració i estadístiques
 (pendent, GS-40 en endavant)
@@ -241,6 +445,8 @@ notes del model:
 |--------|----------|----------------------|
 | v1.0   | 1        | Luka: US-01 a US-04, RF-01 a RF-15, RNF-01, RNF-02, GS-01 a GS-14. Base de dades, registre, sessió, rol admin i llistat de sales. |
 | v2.0   | 2        | Luka: US-05, RF-16 a RF-19, GS-15 a GS-19. Filtres de sales. |
+| v1.0   | 1        | Alexandre: US-20 a US-23, RF-20 a RF-29, GS-20 a GS-30. Crear, llistar i cancel·lar reserves amb validacions i control de solapaments. |
+| v2.0   | 2        | Alexandre: US-24 a US-28, RF-30 a RF-37, GS-31 a GS-39. Normes d'ús: durada màxima, màxim de reserves actives, antelació màxima, reserves completades, solapaments del mateix estudiant i penalització per cancel·lació tardana (camp `penalitzat_fins` al model). |
 
 (Alexandre i Alex afegeixen aquí les seves files)
 
@@ -267,3 +473,25 @@ notes del model:
 | RF-19 | GS-18, GS-19 |
 | RNF-01 | tots els que toquen la base de dades |
 | RNF-02 | tots (els tests usen una base temporal) |
+
+## 7. Traçabilitat requisits → escenaris (Alexandre)
+| Requisit | Escenaris |
+|----------|-----------|
+| RF-20 | GS-20, GS-27 |
+| RF-21 | GS-21 |
+| RF-22 | GS-22 |
+| RF-23 | GS-23 |
+| RF-24 | GS-24 |
+| RF-25 | GS-25 |
+| RF-26 | GS-26, GS-27 |
+| RF-27 | GS-28 |
+| RF-28 | GS-29 |
+| RF-29 | GS-30 |
+| RF-30 | GS-31 |
+| RF-31 | GS-32 |
+| RF-32 | GS-33 |
+| RF-33 | GS-34 |
+| RF-34 | GS-35 |
+| RF-35 | GS-36 |
+| RF-36 | GS-37, GS-38 |
+| RF-37 | GS-39 |
