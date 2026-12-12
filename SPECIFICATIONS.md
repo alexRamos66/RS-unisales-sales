@@ -111,7 +111,19 @@ sequenceDiagram
 ```
 
 ### 3.3 Diagrama d'estats (stateDiagram-v2)
-(pendent, Alex: cicle de vida d'una reserva)
+Cicle de vida d'una reserva (RF-20, RF-28, RF-33, RF-35).
+```mermaid
+stateDiagram-v2
+    [*] --> activa : l'estudiant crea la reserva i passa totes les validacions (RF-20)
+    activa --> cancel·lada : l'estudiant la cancel·la amb 1 hora o més d'antelació (RF-28)
+    activa --> cancel·lada : l'estudiant la cancel·la amb menys d'1 hora d'antelació / penalitzat_fins = avui + 7 dies (RF-35)
+    activa --> completada : l'hora de fi ja ha passat quan es demana /reserves (RF-33)
+    cancel·lada --> [*]
+    completada --> [*]
+```
+notes del diagrama:
+- només les reserves `activa` ocupen la sala i compten per als límits de reserves actives i de solapament.
+- `cancel·lada` i `completada` són estats finals: una reserva no pot tornar a `activa`.
 
 ## 4. Requisits
 
