@@ -47,6 +47,11 @@ def init_db():
     db = get_db()
     with open(SCHEMA_PATH, encoding="utf-8") as fitxer:
         db.executescript(fitxer.read())
+    columnes = [
+        fila["name"] for fila in db.execute("PRAGMA table_info(usuari)")
+    ]
+    if "penalitzat_fins" not in columnes:
+        db.execute("ALTER TABLE usuari ADD COLUMN penalitzat_fins TEXT")
     db.commit()
     dades_inicials(db)
 

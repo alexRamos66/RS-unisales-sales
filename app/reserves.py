@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from flask import (
     Blueprint,
@@ -29,9 +29,32 @@ def _sales_actives():
 @bp.route("/reserves")
 @login_required
 def llistat():
+    db = get_db()
     usuari = get_usuari_actual()
 
-    files = get_db().execute(
+    ara_actual = ara()
+    actives = db.execute(
+        "SELECT id, data, hora_fi FROM reserva "
+        "WHERE usuari_id = ? AND estat = 'activa'",
+        (usuari["id"],),
+    ).fetchall()
+
+    completades = []
+    for fila in actives:
+        fi = datetime.strptime(fila["data"], "%Y-%m-%d").replace(
+            hour=fila["hora_fi"]
+        )
+        if fi < ara_actual:
+            completades.append((fila["id"],))
+
+    if completades:
+        db.executemany(
+            "UPDATE reserva SET estat = 'completada' WHERE id = ?",
+            completades,
+        )
+        db.commit()
+
+    files = db.execute(
         "SELECT r.id, r.data, r.hora_inici, r.hora_fi, r.estat, s.nom AS sala "
         "FROM reserva r "
         "JOIN sala s ON s.id = r.sala_id "
@@ -62,6 +85,7 @@ def nova():
     db = get_db()
 
     if request.method == "POST":
+        usuari = get_usuari_actual()
         sala = request.form.get("sala", "").strip()
         data = request.form.get("data", "").strip()
         hora_inici = request.form.get("hora_inici", "").strip()
@@ -116,6 +140,15 @@ def nova():
         if error is None and (hora_fi - hora_inici) > 2:
             error = "Error: una reserva no pot durar més de 2 hores"
 
+        if error is None:
+            actives = db.execute(
+                "SELECT COUNT(*) FROM reserva "
+                "WHERE usuari_id = ? AND estat = 'activa'",
+                (usuari["id"],),
+            ).fetchone()[0]
+            if actives >= 3:
+                error = "Error: ja tens el màxim de reserves actives"
+
         if error is None and (data_dt.date() - ara().date()).days > 14:
             error = (
                 "Error: només es pot reservar amb 14 dies d'antelació com a "
@@ -123,12 +156,35 @@ def nova():
             )
 
         if error is None:
+            solapament_estudiant = db.execute(
+                "SELECT 1 FROM reserva "
+                "WHERE usuari_id = ? AND data = ? AND estat = 'activa' "
+                "AND hora_inici < ? AND hora_fi > ?",
+                (usuari["id"], data, hora_fi, hora_inici),
+            ).fetchone()
+            if solapament_estudiant is not None:
+                error = "Error: ja tens una reserva en aquesta franja"
+
+        if error is None:
+            avui = ara().date().isoformat()
+            penalitzat_fins = usuari["penalitzat_fins"]
+            if (
+                penalitzat_fins
+                and penalitzat_fins >= avui
+                and actives >= 1
+            ):
+                error = (
+                    "Error: estàs penalitzat i només pots tenir 1 reserva "
+                    "activa"
+                )
+
+        if error is None:
             db.execute(
                 "INSERT INTO reserva "
                 "(usuari_id, sala_id, data, hora_inici, hora_fi) "
                 "VALUES (?, ?, ?, ?, ?)",
                 (
-                    get_usuari_actual()["id"],
+                    usuari["id"],
                     sala_fila["id"],
                     data,
                     hora_inici,
@@ -151,7 +207,9 @@ def cancelar(reserva_id):
     usuari = get_usuari_actual()
 
     reserva = db.execute(
-        "SELECT id, usuari_id FROM reserva WHERE id = ?", (reserva_id,)
+        "SELECT id, usuari_id, data, hora_inici, estat FROM reserva "
+        "WHERE id = ?",
+        (reserva_id,),
     ).fetchone()
 
     if reserva is None or reserva["usuari_id"] != usuari["id"]:
@@ -162,6 +220,27 @@ def cancelar(reserva_id):
         "WHERE id = ? AND estat = 'activa'",
         (reserva_id,),
     )
-    db.commit()
-    flash("Reserva cancel·lada correctament")
+
+    tardana = False
+    if reserva["estat"] == "activa":
+        inici = datetime.strptime(reserva["data"], "%Y-%m-%d").replace(
+            hour=reserva["hora_inici"]
+        )
+        tardana = inici - ara() < timedelta(hours=1)
+
+    if tardana:
+        fins = (ara().date() + timedelta(days=7)).isoformat()
+        db.execute(
+            "UPDATE usuari SET penalitzat_fins = ? WHERE id = ?",
+            (fins, usuari["id"]),
+        )
+        db.commit()
+        flash(
+            "Reserva cancel·lada. Penalització: durant 7 dies només pots "
+            "tenir 1 reserva activa"
+        )
+    else:
+        db.commit()
+        flash("Reserva cancel·lada correctament")
+
     return redirect(url_for("reserves.llistat"))

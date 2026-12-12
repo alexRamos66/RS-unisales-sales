@@ -4,7 +4,8 @@ CREATE TABLE IF NOT EXISTS usuari (
     email TEXT NOT NULL UNIQUE,
     contrasenya_hash TEXT NOT NULL,
     rol TEXT NOT NULL DEFAULT 'estudiant' CHECK (rol IN ('estudiant', 'admin')),
-    data_alta TEXT NOT NULL DEFAULT (datetime('now'))
+    data_alta TEXT NOT NULL DEFAULT (datetime('now')),
+    penalitzat_fins TEXT
 );
 
 CREATE TABLE IF NOT EXISTS sala (

@@ -47,15 +47,15 @@
 
 ### Bloc Alexandre: normes d'ús
 - [x] Tasca 2.20: Afegir a la creació de reserves les validacions de durada màxima de 2 hores i d'antelació màxima de 14 dies. (RF-30, RF-32)
-- [ ] Tasca 2.21: Afegir a `tests/test_reserves.py` les proves de GS-31 i GS-33. (RF-30, RF-32)
-- [ ] Tasca 2.22: Afegir a la creació de reserves el límit de 3 reserves `activa` per estudiant i la comprovació de solapament amb altres reserves `activa` del mateix estudiant en qualsevol sala. (RF-31, RF-34)
-- [ ] Tasca 2.23: Afegir a `tests/test_reserves.py` les proves de GS-32 i GS-35. (RF-31, RF-34)
-- [ ] Tasca 2.24: Fer que `/reserves` canviï a `completada` les reserves `activa` de l'estudiant que ja han acabat. (RF-33)
-- [ ] Tasca 2.25: Afegir a `tests/test_reserves.py` la prova de GS-34. (RF-33)
-- [ ] Tasca 2.26: Afegir la columna `penalitzat_fins` a la taula `usuari` de `app/schema.sql` (i afegir-la en arrencar si la base de dades ja existeix sense ella). Aplicar la penalització en cancel·lar amb menys d'una hora i el límit d'1 reserva activa mentre dura. (RF-35, RF-36)
-- [ ] Tasca 2.27: Afegir a `tests/test_reserves.py` les proves de GS-36, GS-37 i GS-38. (RF-35, RF-36)
-- [ ] Tasca 2.28: Revisar que les validacions de la creació es comproven en l'ordre de RF-37 i afegir la prova de GS-39. (RF-37)
-- [ ] Tasca 2.29: Executar tots els tests i comprovar que els escenaris de l'increment 1 continuen passant (no regressió). (RF-20 a RF-37)
+- [x] Tasca 2.21: Afegir a `tests/test_reserves.py` les proves de GS-31 i GS-33. (RF-30, RF-32)
+- [x] Tasca 2.22: Afegir a la creació de reserves el límit de 3 reserves `activa` per estudiant i la comprovació de solapament amb altres reserves `activa` del mateix estudiant en qualsevol sala. (RF-31, RF-34)
+- [x] Tasca 2.23: Afegir a `tests/test_reserves.py` les proves de GS-32 i GS-35. (RF-31, RF-34)
+- [x] Tasca 2.24: Fer que `/reserves` canviï a `completada` les reserves `activa` de l'estudiant que ja han acabat. (RF-33)
+- [x] Tasca 2.25: Afegir a `tests/test_reserves.py` la prova de GS-34. (RF-33)
+- [x] Tasca 2.26: Afegir la columna `penalitzat_fins` a la taula `usuari` de `app/schema.sql` (i afegir-la en arrencar si la base de dades ja existeix sense ella). Aplicar la penalització en cancel·lar amb menys d'una hora i el límit d'1 reserva activa mentre dura. (RF-35, RF-36)
+- [x] Tasca 2.27: Afegir a `tests/test_reserves.py` les proves de GS-36, GS-37 i GS-38. (RF-35, RF-36)
+- [x] Tasca 2.28: Revisar que les validacions de la creació es comproven en l'ordre de RF-37 i afegir la prova de GS-39. (RF-37)
+- [x] Tasca 2.29: Executar tots els tests i comprovar que els escenaris de l'increment 1 continuen passant (no regressió). (RF-20 a RF-37)
 
 ### Bloc Alex: panell d'administració i estadístiques
 (pendent, tasques 2.40 en endavant)
