@@ -61,7 +61,7 @@
 - [x] Tasca 2.29: Executar tots els tests i comprovar que els escenaris de l'increment 1 continuen passant (no regressió). (RF-20 a RF-37)
 
 ### Bloc Alex: panell d'administració i estadístiques
-- [ ] Tasca 2.40: Implementar a `app/admin.py` la ruta `/admin/sales/<int:sala_id>/editar` (GET i POST) per modificar el nom, la capacitat i els equipaments d'una sala existent amb validació i la seva plantilla. (RF-45)
+- [x] Tasca 2.40: Implementar a `app/admin.py` la ruta `/admin/sales/<int:sala_id>/editar` (GET i POST) per modificar el nom, la capacitat i els equipaments d'una sala existent amb validació i la seva plantilla. (RF-45)
 - [ ] Tasca 2.41: Afegir a `tests/test_admin.py` la prova de l'escenari GS-44. (RF-45)
 - [ ] Tasca 2.42: Implementar a `app/admin.py` la ruta `/admin/sales/<int:sala_id>/estat` (POST) per activar o desactivar una sala existent i afegir el botó al llistat de `/admin/sales`. (RF-46)
 - [ ] Tasca 2.43: Afegir a `tests/test_admin.py` la prova de l'escenari GS-45. (RF-46)

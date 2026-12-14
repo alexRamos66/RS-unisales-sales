@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block titol %}Editar sala · Administració · UniSales{% endblock %}
+
+{% block contingut %}
+<h1>Editar sala</h1>
+
+<form method="post" action="{{ url_for('admin.editar_sala', sala_id=sala.id) }}">
+    <label for="nom">Nom</label>
+    <input type="text" id="nom" name="nom" value="{{ sala.nom }}" required>
+
+    <label for="capacitat">Capacitat</label>
+    <input type="number" id="capacitat" name="capacitat" min="1" value="{{ sala.capacitat }}" required>
+
+    <fieldset>
+        <legend>Equipament</legend>
+        {% for equipament in equipaments %}
+        <label>
+            <input type="checkbox" name="equipament" value="{{ equipament }}" {% if equipament in sala.equipaments %}checked{% endif %}>
+            {{ equipament }}
+        </label>
+        {% endfor %}
+    </fieldset>
+
+    <button type="submit">Desar canvis</button>
+</form>
+
+<p><a href="{{ url_for('admin.sales') }}">Tornar al llistat de sales</a></p>
+{% endblock %}

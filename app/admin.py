@@ -1,4 +1,12 @@
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import (
+    Blueprint,
+    abort,
+    flash,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 
 from app.auth import admin_required, login_required
 from app.db import get_db
@@ -13,6 +21,33 @@ def inici():
     return render_template("admin/inici.html")
 
 
+def _validar_sala(db, nom, capacitat, sala_id=None):
+    if not nom or not capacitat.isdigit() or int(capacitat) < 1:
+        return "Error: el nom és obligatori i la capacitat ha de ser un enter positiu"
+    consulta = "SELECT 1 FROM sala WHERE nom = ?"
+    parametres = [nom]
+    if sala_id is not None:
+        consulta += " AND id != ?"
+        parametres.append(sala_id)
+    if db.execute(consulta, parametres).fetchone() is not None:
+        return "Error: ja existeix una sala amb aquest nom"
+    return None
+
+
+def _guardar_equipaments(db, sala_id, equipaments_triats):
+    db.execute("DELETE FROM sala_equipament WHERE sala_id = ?", (sala_id,))
+    for nom_equipament in dict.fromkeys(equipaments_triats):
+        fila = db.execute(
+            "SELECT id FROM equipament WHERE nom = ?", (nom_equipament,)
+        ).fetchone()
+        if fila is not None:
+            db.execute(
+                "INSERT OR IGNORE INTO sala_equipament (sala_id, equipament_id) "
+                "VALUES (?, ?)",
+                (sala_id, fila["id"]),
+            )
+
+
 @bp.route("/sales", methods=("GET", "POST"))
 @login_required
 @admin_required
@@ -24,16 +59,7 @@ def sales():
         capacitat = request.form.get("capacitat", "").strip()
         equipaments_triats = request.form.getlist("equipament")
 
-        error = None
-        if not nom or not capacitat.isdigit() or int(capacitat) < 1:
-            error = (
-                "Error: el nom és obligatori i la capacitat ha de ser un "
-                "enter positiu"
-            )
-        elif db.execute(
-            "SELECT 1 FROM sala WHERE nom = ?", (nom,)
-        ).fetchone() is not None:
-            error = "Error: ja existeix una sala amb aquest nom"
+        error = _validar_sala(db, nom, capacitat)
 
         if error is None:
             cursor = db.execute(
@@ -41,17 +67,7 @@ def sales():
                 (nom, int(capacitat)),
             )
             sala_id = cursor.lastrowid
-            for nom_equipament in dict.fromkeys(equipaments_triats):
-                fila = db.execute(
-                    "SELECT id FROM equipament WHERE nom = ?",
-                    (nom_equipament,),
-                ).fetchone()
-                if fila is not None:
-                    db.execute(
-                        "INSERT OR IGNORE INTO sala_equipament "
-                        "(sala_id, equipament_id) VALUES (?, ?)",
-                        (sala_id, fila["id"]),
-                    )
+            _guardar_equipaments(db, sala_id, equipaments_triats)
             db.commit()
             flash("Sala creada correctament")
             return redirect(url_for("admin.sales"))
@@ -91,4 +107,63 @@ def sales():
 
     return render_template(
         "admin/sales.html", sales=sales, equipaments=equipaments
+    )
+
+
+@bp.route("/sales/<int:sala_id>/editar", methods=("GET", "POST"))
+@login_required
+@admin_required
+def editar_sala(sala_id):
+    db = get_db()
+    fila_sala = db.execute(
+        "SELECT id, nom, capacitat, activa FROM sala WHERE id = ?",
+        (sala_id,),
+    ).fetchone()
+    if fila_sala is None:
+        abort(404)
+
+    if request.method == "POST":
+        nom = request.form.get("nom", "").strip()
+        capacitat = request.form.get("capacitat", "").strip()
+        equipaments_triats = request.form.getlist("equipament")
+        error = _validar_sala(db, nom, capacitat, sala_id=sala_id)
+        if error is None:
+            db.execute(
+                "UPDATE sala SET nom = ?, capacitat = ? WHERE id = ?",
+                (nom, int(capacitat), sala_id),
+            )
+            _guardar_equipaments(db, sala_id, equipaments_triats)
+            db.commit()
+            flash("Sala actualitzada correctament")
+            return redirect(url_for("admin.sales"))
+        flash(error)
+        sala = {
+            "id": sala_id,
+            "nom": nom,
+            "capacitat": capacitat,
+            "equipaments": equipaments_triats,
+        }
+    else:
+        equipaments = [
+            fila["nom"]
+            for fila in db.execute(
+                "SELECT e.nom FROM sala_equipament se "
+                "JOIN equipament e ON e.id = se.equipament_id "
+                "WHERE se.sala_id = ? ORDER BY e.nom",
+                (sala_id,),
+            ).fetchall()
+        ]
+        sala = {
+            "id": fila_sala["id"],
+            "nom": fila_sala["nom"],
+            "capacitat": fila_sala["capacitat"],
+            "equipaments": equipaments,
+        }
+
+    equipaments = [
+        fila["nom"]
+        for fila in db.execute("SELECT nom FROM equipament ORDER BY nom")
+    ]
+    return render_template(
+        "admin/editar_sala.html", sala=sala, equipaments=equipaments
     )
