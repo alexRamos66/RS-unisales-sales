@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template
+from flask import Blueprint, flash, render_template, request
 
 from app.auth import login_required
 from app.db import get_db
@@ -10,6 +10,14 @@ bp = Blueprint("sales", __name__)
 @login_required
 def llistat():
     db = get_db()
+
+    capacitat_min = request.args.get("capacitat_min", "").strip()
+    capacitat_min_valor = None
+    if capacitat_min:
+        if not capacitat_min.isdigit() or int(capacitat_min) < 1:
+            flash("Error: la capacitat mínima ha de ser un enter positiu")
+        else:
+            capacitat_min_valor = int(capacitat_min)
 
     files_sales = db.execute(
         "SELECT id, nom, capacitat FROM sala WHERE activa = 1 ORDER BY nom"
@@ -37,5 +45,8 @@ def llistat():
         }
         for fila in files_sales
     ]
+
+    if capacitat_min_valor is not None:
+        sales = [s for s in sales if s["capacitat"] >= capacitat_min_valor]
 
     return render_template("sales/llistat.html", sales=sales)
