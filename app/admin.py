@@ -184,3 +184,28 @@ def estat_sala(sala_id):
     db.commit()
     flash("Estat de la sala actualitzat")
     return redirect(url_for("admin.sales"))
+
+
+@bp.route("/estadistiques")
+@login_required
+@admin_required
+def estadistiques():
+    db = get_db()
+    ocupacio = db.execute(
+        "SELECT s.nom AS sala_nom, "
+        "COUNT(CASE WHEN r.estat != 'cancel·lada' THEN 1 END) AS total "
+        "FROM sala s "
+        "LEFT JOIN reserva r ON r.sala_id = s.id "
+        "GROUP BY s.id, s.nom "
+        "ORDER BY s.nom"
+    ).fetchall()
+    franges = db.execute(
+        "SELECT hora_inici, COUNT(*) AS total "
+        "FROM reserva "
+        "WHERE estat != 'cancel·lada' "
+        "GROUP BY hora_inici "
+        "ORDER BY total DESC, hora_inici ASC"
+    ).fetchall()
+    return render_template(
+        "admin/estadistiques.html", ocupacio=ocupacio, franges=franges
+    )

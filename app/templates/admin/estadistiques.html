@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block titol %}Estadístiques · Administració · UniSales{% endblock %}
+
+{% block contingut %}
+<h1>Estadístiques</h1>
+
+<h2>Ocupació per sala</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Sala</th>
+            <th>Reserves no cancel·lades</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for fila in ocupacio %}
+        <tr>
+            <td>{{ fila.sala_nom }}</td>
+            <td>{{ fila.total }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2>Franges horàries més demandades</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Hora d'inici</th>
+            <th>Nombre de reserves</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for fila in franges %}
+        <tr>
+            <td>{{ fila.hora_inici }}:00</td>
+            <td>{{ fila.total }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<p><a href="{{ url_for('admin.inici') }}">Tornar al panell</a></p>
+{% endblock %}
