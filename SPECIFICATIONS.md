@@ -1,4 +1,4 @@
-# SPECIFICATIONS.md — UniSales (v1.0)
+# SPECIFICATIONS.md — UniSales (v2.0)
 
 ## 1. Visió General
 UniSales és una aplicació web per reservar sales d'estudi d'una facultat. Els estudiants consulten quines sales estan lliures, les reserven i les cancel·len. Un administrador gestiona les sales. El sistema evita reserves solapades i aplica normes d'ús perquè el repartiment sigui just.
@@ -30,7 +30,12 @@ UniSales és una aplicació web per reservar sales d'estudi d'una facultat. Els 
 - US-28: Com a estudiant, vull que qui cancel·la una reserva amb menys d'una hora d'antelació tingui una penalització per tal que les sales no quedin buides a l'últim moment.
 
 ### Alex: administració i estadístiques
-(pendent, ho escriu Alex amb US-40 en endavant)
+#### Iteració 1
+- US-40: Com a usuari de l'aplicació, vull una interfície visual clara i un menú de navegació adaptat al meu estat de sessió i al meu rol per tal de moure'm còmodament per UniSales.
+- US-41: Com a administrador, vull donar d'alta noves sales indicant el nom, la capacitat i l'equipament des de `/admin/sales` per tal d'ampliar l'oferta d'espais d'estudi.
+#### Iteració 2
+- US-42: Com a administrador, vull modificar les dades d'una sala existent i activar-la o desactivar-la per tal de mantenir actualitzat el catàleg sense perdre l'historial de reserves.
+- US-43: Com a administrador, vull consultar un panell d'estadístiques amb l'ocupació per sala i les franges horàries més demandades per tal d'avaluar l'ús dels espais.
 
 ## 3. Models (Mermaid)
 
@@ -177,7 +182,17 @@ notes del diagrama:
 - RF-37 : El sistema UniSales ha de comprovar les condicions d'error de la creació d'una reserva en l'ordre dels requisits (RF-21 a RF-26, RF-30 a RF-32, RF-34 i RF-36) i ha de mostrar només el primer error trobat.
 
 ### Alex: administració i estadístiques
-(pendent, RF-40 en endavant)
+#### Iteració 1 (v1.0)
+- RF-40 : El sistema UniSales ha d'aplicar un full d'estils propi (`app/static/style.css`) enllaçat des de `app/templates/base.html` a totes les vistes de l'aplicació.
+- RF-41 : El sistema UniSales ha de mostrar a la capçalera de `base.html` un menú de navegació adaptat al rol i a l'estat de sessió: sense sessió mostra els enllaços a `/login` i `/registre`; amb rol `estudiant` mostra el nom de l'usuari, `/sales`, `/reserves` i `/logout`; i amb rol `admin` mostra a més l'enllaç a `/admin/`.
+- RF-42 : El sistema UniSales ha de proveir a l'administrador la capacitat de veure a `/admin/sales` el llistat de totes les sales (actives i inactives) i donar d'alta una sala nova indicant el nom, la capacitat i els equipaments disponibles, guardant-la com a activa i mostrant el missatge `Sala creada correctament`.
+- RF-43 : Si el nom o la capacitat de la nova sala estan buits, o si la capacitat no és un enter positiu, el sistema UniSales ha de mostrar el missatge `Error: el nom és obligatori i la capacitat ha de ser un enter positiu` i no ha de crear cap sala.
+- RF-44 : Si ja existeix una sala amb el mateix nom, el sistema UniSales ha de mostrar el missatge `Error: ja existeix una sala amb aquest nom` i no ha de crear cap sala.
+
+#### Iteració 2 (v2.0)
+- RF-45 : El sistema UniSales ha de proveir a l'administrador la capacitat de modificar el nom, la capacitat i els equipaments d'una sala existent des de `/admin/sales/<id>/editar`, aplicant les mateixes validacions de RF-43 i RF-44 i mostrant el missatge `Sala actualitzada correctament`.
+- RF-46 : El sistema UniSales ha de proveir a l'administrador la capacitat d'activar o desactivar una sala existent des de `/admin/sales/<id>/estat` sense esborrar les reserves associades, mostrant el missatge `Estat de la sala actualitzat`.
+- RF-47 : El sistema UniSales ha de proveir a l'administrador la capacitat de consultar a `/admin/estadistiques` un panell amb el total de reserves no cancel·lades (`activa` o `completada`) per cada sala i el recompte de reserves per franja horària (`hora_inici`), ordenat de més a menys demanda.
 
 ## 5. Criteris d'acceptació i proves (Gherkin scenarios)
 
@@ -450,7 +465,53 @@ En tots els escenaris d'aquest bloc la data i l'hora actuals estan fixades.
   i no mostra `Error: no es pot reservar en una data passada`.
 
 ### Alex: administració i estadístiques
-(pendent, GS-40 en endavant)
+#### Iteració 1 (v1.0)
+- GS-40: Menú de navegació segons sessió i rol (RF-40, RF-41)
+  Atès que l'aplicació carrega la plantilla base amb el full d'estils `style.css`
+  quan un visitant sense sessió demana `/login`
+  aleshores el menú mostra els enllaços a `/login` i `/registre` i no mostra `/admin/`
+  i quan un estudiant inicia sessió el menú mostra `/sales`, `/reserves` i `/logout` i no mostra `/admin/`
+  i quan l'administrador inicia sessió el menú mostra també `/admin/`.
+
+- GS-41: Alta de sala correcta (RF-42)
+  Atès que l'usuari `admin@unisales.cat` té la sessió iniciada
+  quan envia el formulari de `/admin/sales` amb nom `C301`, capacitat `8` i equipaments `pissarra` i `projector`
+  aleshores el sistema crea la sala `C301` activa amb aquests equipaments
+  i mostra el missatge `Sala creada correctament`.
+
+- GS-42: Alta de sala amb dades no vàlides (RF-43)
+  Atès que l'usuari `admin@unisales.cat` té la sessió iniciada
+  quan envia el formulari de `/admin/sales` amb nom buit o capacitat `0`
+  aleshores el sistema mostra `Error: el nom és obligatori i la capacitat ha de ser un enter positiu`
+  i no es crea cap sala nova.
+
+- GS-43: Alta de sala amb nom repetit (RF-44)
+  Atès que ja existeix la sala `A101`
+  i l'usuari `admin@unisales.cat` té la sessió iniciada
+  quan envia el formulari de `/admin/sales` amb nom `A101` i capacitat `6`
+  aleshores el sistema mostra `Error: ja existeix una sala amb aquest nom`
+  i no es crea cap sala nova.
+
+#### Iteració 2 (v2.0)
+- GS-44: Modificació d'una sala existent (RF-45)
+  Atès que existeix la sala `A101` amb capacitat `4`
+  i l'usuari `admin@unisales.cat` té la sessió iniciada
+  quan envia el formulari de `/admin/sales/<id>/editar` amb nom `A101-Renovada`, capacitat `12` i equipament `projector`
+  aleshores la sala queda actualitzada amb les noves dades
+  i el sistema mostra `Sala actualitzada correctament`.
+
+- GS-45: Desactivació i reactivació d'una sala (RF-46)
+  Atès que la sala `A101` té `activa` igual a 1
+  i l'usuari `admin@unisales.cat` té la sessió iniciada
+  quan envia una petició POST a `/admin/sales/<id>/estat`
+  aleshores `activa` passa a 0 i el sistema mostra `Estat de la sala actualitzat`
+  i si torna a enviar POST a `/admin/sales/<id>/estat` aleshores `activa` torna a 1.
+
+- GS-46: Panell d'estadístiques d'ocupació i franges (RF-47)
+  Atès que hi ha reserves `activa` o `completada` registrades en diferents sales i franges horàries (i alguna `cancel·lada` que no ha de comptar)
+  i l'usuari `admin@unisales.cat` té la sessió iniciada
+  quan demana `/admin/estadistiques`
+  aleshores el sistema mostra el recompte de reserves vàlides per sala i les franges horàries ordenades per nombre de reserves.
 
 ## 6. Històric de versions
 | Versió | Iteració | Contingut incorporat |
@@ -459,10 +520,10 @@ En tots els escenaris d'aquest bloc la data i l'hora actuals estan fixades.
 | v2.0   | 2        | Luka: US-05, RF-16 a RF-19, GS-15 a GS-19. Filtres de sales. |
 | v1.0   | 1        | Alexandre: US-20 a US-23, RF-20 a RF-29, GS-20 a GS-30. Crear, llistar i cancel·lar reserves amb validacions i control de solapaments. |
 | v2.0   | 2        | Alexandre: US-24 a US-28, RF-30 a RF-37, GS-31 a GS-39. Normes d'ús: durada màxima, màxim de reserves actives, antelació màxima, reserves completades, solapaments del mateix estudiant i penalització per cancel·lació tardana (camp `penalitzat_fins` al model). |
+| v1.0   | 1        | Alex: US-40, US-41, RF-40 a RF-44, GS-40 a GS-43. Acabat visual (`style.css`), menú de navegació per rol i alta de sales des de `/admin/sales`. |
+| v2.0   | 2        | Alex: US-42, US-43, RF-45 a RF-47, GS-44 a GS-46. Edició i activació/desactivació de sales i panell d'estadístiques d'ocupació i franges. |
 
-(Alexandre i Alex afegeixen aquí les seves files)
-
-## 7. Traçabilitat requisits → escenaris (Luka)
+## 7. Traçabilitat requisits → escenaris
 | Requisit | Escenaris |
 |----------|-----------|
 | RF-01, RF-02 | GS-01 |
@@ -485,10 +546,6 @@ En tots els escenaris d'aquest bloc la data i l'hora actuals estan fixades.
 | RF-19 | GS-18, GS-19 |
 | RNF-01 | tots els que toquen la base de dades |
 | RNF-02 | tots (els tests usen una base temporal) |
-
-## 7. Traçabilitat requisits → escenaris (Alexandre)
-| Requisit | Escenaris |
-|----------|-----------|
 | RF-20 | GS-20, GS-27 |
 | RF-21 | GS-21 |
 | RF-22 | GS-22 |
@@ -507,3 +564,10 @@ En tots els escenaris d'aquest bloc la data i l'hora actuals estan fixades.
 | RF-35 | GS-36 |
 | RF-36 | GS-37, GS-38 |
 | RF-37 | GS-39 |
+| RF-40, RF-41 | GS-40 |
+| RF-42 | GS-41 |
+| RF-43 | GS-42 |
+| RF-44 | GS-43 |
+| RF-45 | GS-44 |
+| RF-46 | GS-45 |
+| RF-47 | GS-46 |

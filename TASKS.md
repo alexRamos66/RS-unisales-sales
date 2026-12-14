@@ -21,7 +21,6 @@
 - [x] Tasca 1.14: Executar tots els tests (`python3 -m pytest tests`) i comprovar que passen. Després l'usuari fa push perquè Alexandre i Alex puguin començar. (tots els de Luka)
 
 ### Bloc Alexandre: reserves
-(no es poden començar fins que acabi la 1.14)
 - [x] Tasca 1.20: Crear el blueprint `reserves` a `app/reserves.py`, registrar-lo a `create_app` i afegir una funció `ara()` que retorni la data i hora actuals, o la de `app.config['ARA']` si existeix, perquè els tests puguin fixar-la. (RNF-02)
 - [x] Tasca 1.21: Implementar la ruta `/reserves` (amb `login_required`) que llista les reserves de l'estudiant ordenades per data i hora d'inici, amb sala, data, franja i estat, i la seva plantilla. Afegir l'enllaç a `base.html`. (RF-27)
 - [x] Tasca 1.22: Crear `tests/test_reserves.py` amb la prova de GS-28. (RF-27)
@@ -34,7 +33,11 @@
 - [x] Tasca 1.29: Executar tots els tests (`python3 -m pytest tests`) i comprovar que passen, també els del bloc de Luka (no regressió). (RF-20 a RF-29)
 
 ### Bloc Alex: administració i acabat visual
-(pendent, tasques 1.40 en endavant, no es poden començar fins que acabi la 1.14)
+- [ ] Tasca 1.40: Crear el full d'estils `app/static/style.css` i millorar `app/templates/base.html` amb un menú de navegació dinàmic segons l'estat de sessió i el rol de l'usuari. (RF-40, RF-41)
+- [ ] Tasca 1.41: Afegir a `tests/test_admin.py` la prova de l'escenari GS-40 (menú per rol i càrrega d'estils). (RF-40, RF-41)
+- [ ] Tasca 1.42: Implementar a `app/admin.py` la ruta `/admin/sales` (GET i POST) per llistar totes les sales i donar-ne d'alta de noves amb nom, capacitat i equipament, amb les validacions corresponents i la seva plantilla. Enllaçar-ho des de `/admin/`. (RF-42, RF-43, RF-44)
+- [ ] Tasca 1.43: Afegir a `tests/test_admin.py` les proves dels escenaris GS-41, GS-42 i GS-43. (RF-42, RF-43, RF-44)
+- [ ] Tasca 1.44: Executar tots els tests (`python3 -m pytest tests`) i comprovar que els escenaris GS-01 a GS-39 continuen passant (no regressió). (RF-40 a RF-44)
 
 ## Increment 2: normes, filtres i estadístiques
 
@@ -58,4 +61,10 @@
 - [x] Tasca 2.29: Executar tots els tests i comprovar que els escenaris de l'increment 1 continuen passant (no regressió). (RF-20 a RF-37)
 
 ### Bloc Alex: panell d'administració i estadístiques
-(pendent, tasques 2.40 en endavant)
+- [ ] Tasca 2.40: Implementar a `app/admin.py` la ruta `/admin/sales/<int:sala_id>/editar` (GET i POST) per modificar el nom, la capacitat i els equipaments d'una sala existent amb validació i la seva plantilla. (RF-45)
+- [ ] Tasca 2.41: Afegir a `tests/test_admin.py` la prova de l'escenari GS-44. (RF-45)
+- [ ] Tasca 2.42: Implementar a `app/admin.py` la ruta `/admin/sales/<int:sala_id>/estat` (POST) per activar o desactivar una sala existent i afegir el botó al llistat de `/admin/sales`. (RF-46)
+- [ ] Tasca 2.43: Afegir a `tests/test_admin.py` la prova de l'escenari GS-45. (RF-46)
+- [ ] Tasca 2.44: Implementar a `app/admin.py` la ruta `/admin/estadistiques` (GET) que mostra l'ocupació per sala (reserves no cancel·lades) i les franges horàries ordenades per demanda, amb la seva plantilla i enllaç des de `/admin/`. (RF-47)
+- [ ] Tasca 2.45: Afegir a `tests/test_admin.py` la prova de l'escenari GS-46. (RF-47)
+- [ ] Tasca 2.46: Executar tots els tests (`python3 -m pytest tests`) i verificar que tots els escenaris GS-01 a GS-46 passen sense regressió. (RF-40 a RF-47)
