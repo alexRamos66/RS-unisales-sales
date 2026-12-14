@@ -227,3 +227,40 @@ def test_gs44_modificacio_d_una_sala_existent(app, client):
     assert sala["nom"] == "A101-Renovada"
     assert sala["capacitat"] == 12
     assert [fila["nom"] for fila in equipaments] == ["projector"]
+
+
+def test_gs45_desactivacio_i_reactivacio_d_una_sala(app, client):
+    client.post(
+        "/login",
+        data={"email": "admin@unisales.cat", "contrasenya": "admin1234"},
+    )
+
+    with app.app_context():
+        db = get_db()
+        sala_id = db.execute(
+            "SELECT id, activa FROM sala WHERE nom = ?", ("A101",)
+        ).fetchone()["id"]
+
+    resposta = client.post(
+        f"/admin/sales/{sala_id}/estat", follow_redirects=True
+    )
+    html = resposta.get_data(as_text=True)
+    assert "Estat de la sala actualitzat" in html
+    with app.app_context():
+        db = get_db()
+        activa = db.execute(
+            "SELECT activa FROM sala WHERE id = ?", (sala_id,)
+        ).fetchone()["activa"]
+    assert activa == 0
+
+    resposta2 = client.post(
+        f"/admin/sales/{sala_id}/estat", follow_redirects=True
+    )
+    html2 = resposta2.get_data(as_text=True)
+    assert "Estat de la sala actualitzat" in html2
+    with app.app_context():
+        db = get_db()
+        activa = db.execute(
+            "SELECT activa FROM sala WHERE id = ?", (sala_id,)
+        ).fetchone()["activa"]
+    assert activa == 1
