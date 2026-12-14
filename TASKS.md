@@ -41,7 +41,7 @@
 ### Bloc Luka: filtres de sales
 - [x] Tasca 2.1: Afegir a `/sales` el filtre `capacitat_min` amb la validació de valor i el seu missatge d'error. (RF-16, RF-19)
 - [x] Tasca 2.2: Afegir a `/sales` el filtre `equipament` (la sala ha de tenir tot l'equipament indicat). (RF-17)
-- [ ] Tasca 2.3: Mostrar el missatge de cap resultat i afegir el formulari de filtres a la plantilla de `/sales`. (RF-18)
+- [x] Tasca 2.3: Mostrar el missatge de cap resultat i afegir el formulari de filtres a la plantilla de `/sales`. (RF-18)
 - [ ] Tasca 2.4: Afegir a `tests/test_sales.py` les proves de GS-15, GS-16, GS-17, GS-18 i GS-19. (RF-16 a RF-19)
 - [ ] Tasca 2.5: Executar tots els tests i comprovar que els escenaris de l'increment 1 continuen passant (no regressió). Escriure `instruccions.txt`.
 

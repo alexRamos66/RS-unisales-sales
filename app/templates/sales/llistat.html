@@ -4,6 +4,26 @@
 
 {% block contingut %}
 <h1>Sales</h1>
+
+<form method="get" action="{{ url_for('sales.llistat') }}">
+    <label for="capacitat_min">Capacitat mínima</label>
+    <input type="text" id="capacitat_min" name="capacitat_min" value="{{ capacitat_min }}">
+
+    <fieldset>
+        <legend>Equipament</legend>
+        {% for equipament in equipaments %}
+        <label>
+            <input type="checkbox" name="equipament" value="{{ equipament }}"
+                {% if equipament in equipaments_demanats %}checked{% endif %}>
+            {{ equipament }}
+        </label>
+        {% endfor %}
+    </fieldset>
+
+    <button type="submit">Filtrar</button>
+</form>
+
+{% if sales %}
 <table>
     <thead>
         <tr>
@@ -22,4 +42,7 @@
         {% endfor %}
     </tbody>
 </table>
+{% else %}
+<p>No s'han trobat sales amb els criteris indicats.</p>
+{% endif %}
 {% endblock %}

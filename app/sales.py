@@ -60,4 +60,17 @@ def llistat():
             if all(e in s["equipaments"] for e in equipaments_demanats)
         ]
 
-    return render_template("sales/llistat.html", sales=sales)
+    equipaments = [
+        fila["nom"]
+        for fila in db.execute(
+            "SELECT nom FROM equipament ORDER BY nom"
+        ).fetchall()
+    ]
+
+    return render_template(
+        "sales/llistat.html",
+        sales=sales,
+        equipaments=equipaments,
+        capacitat_min=capacitat_min,
+        equipaments_demanats=equipaments_demanats,
+    )
