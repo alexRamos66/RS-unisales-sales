@@ -43,7 +43,7 @@
 - [x] Tasca 2.2: Afegir a `/sales` el filtre `equipament` (la sala ha de tenir tot l'equipament indicat). (RF-17)
 - [x] Tasca 2.3: Mostrar el missatge de cap resultat i afegir el formulari de filtres a la plantilla de `/sales`. (RF-18)
 - [x] Tasca 2.4: Afegir a `tests/test_sales.py` les proves de GS-15, GS-16, GS-17, GS-18 i GS-19. (RF-16 a RF-19)
-- [ ] Tasca 2.5: Executar tots els tests i comprovar que els escenaris de l'increment 1 continuen passant (no regressió). Escriure `instruccions.txt`.
+- [x] Tasca 2.5: Executar tots els tests i comprovar que els escenaris de l'increment 1 continuen passant (no regressió). Escriure `instruccions.txt`.
 
 ### Bloc Alexandre: normes d'ús
 - [x] Tasca 2.20: Afegir a la creació de reserves les validacions de durada màxima de 2 hores i d'antelació màxima de 14 dies. (RF-30, RF-32)
