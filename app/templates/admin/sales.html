@@ -42,7 +42,12 @@
             <td>{{ sala.capacitat }}</td>
             <td>{{ sala.equipaments | join(', ') }}</td>
             <td>{{ 'Activa' if sala.activa else 'Inactiva' }}</td>
-            <td><a href="{{ url_for('admin.editar_sala', sala_id=sala.id) }}">Editar</a></td>
+            <td>
+                <a href="{{ url_for('admin.editar_sala', sala_id=sala.id) }}">Editar</a>
+                <form method="post" action="{{ url_for('admin.estat_sala', sala_id=sala.id) }}" style="display:inline">
+                    <button type="submit">{{ 'Desactivar' if sala.activa else 'Activar' }}</button>
+                </form>
+            </td>
         </tr>
         {% endfor %}
     </tbody>

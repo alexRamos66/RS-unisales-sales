@@ -167,3 +167,20 @@ def editar_sala(sala_id):
     return render_template(
         "admin/editar_sala.html", sala=sala, equipaments=equipaments
     )
+
+
+@bp.route("/sales/<int:sala_id>/estat", methods=("POST",))
+@login_required
+@admin_required
+def estat_sala(sala_id):
+    db = get_db()
+    sala = db.execute(
+        "SELECT id, activa FROM sala WHERE id = ?", (sala_id,)
+    ).fetchone()
+    if sala is None:
+        abort(404)
+    nou_estat = 0 if sala["activa"] else 1
+    db.execute("UPDATE sala SET activa = ? WHERE id = ?", (nou_estat, sala_id))
+    db.commit()
+    flash("Estat de la sala actualitzat")
+    return redirect(url_for("admin.sales"))
