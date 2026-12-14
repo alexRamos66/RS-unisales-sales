@@ -88,3 +88,88 @@ def test_gs14_sala_inactiva_no_apareix(app, client):
 
     assert "A101" in html
     assert "A102" not in html
+
+
+def test_gs15_filtre_per_capacitat_minima(app, client):
+    _preparar_sales(
+        app,
+        [
+            ("A101", 4, ["pissarra"], 1),
+            ("A102", 6, ["projector"], 1),
+            ("B201", 10, ["pissarra"], 1),
+        ],
+    )
+    _iniciar_sessio_anna(app, client)
+
+    html = client.get("/sales?capacitat_min=6").get_data(as_text=True)
+
+    assert "A102" in html
+    assert "B201" in html
+    assert "A101" not in html
+
+
+def test_gs16_filtre_per_equipament(app, client):
+    _preparar_sales(
+        app,
+        [
+            ("A101", 4, ["pissarra", "endolls"], 1),
+            ("A102", 6, ["projector"], 1),
+            ("B201", 10, ["projector", "pissarra"], 1),
+        ],
+    )
+    _iniciar_sessio_anna(app, client)
+
+    html = client.get(
+        "/sales?equipament=projector&equipament=pissarra"
+    ).get_data(as_text=True)
+
+    assert "B201" in html
+    assert "A101" not in html
+    assert "A102" not in html
+
+
+def test_gs17_filtre_sense_resultats(app, client):
+    _preparar_sales(
+        app,
+        [
+            ("A101", 4, ["pissarra"], 1),
+            ("B301", 12, ["projector"], 1),
+        ],
+    )
+    _iniciar_sessio_anna(app, client)
+
+    html = client.get("/sales?capacitat_min=50").get_data(as_text=True)
+
+    assert "No s'han trobat sales amb els criteris indicats." in html
+
+
+def test_gs18_capacitat_minima_no_valida(app, client):
+    _preparar_sales(
+        app,
+        [
+            ("A101", 4, ["pissarra"], 1),
+            ("B201", 10, ["projector"], 1),
+        ],
+    )
+    _iniciar_sessio_anna(app, client)
+
+    html = client.get("/sales?capacitat_min=abc").get_data(as_text=True)
+
+    assert "Error: la capacitat mínima ha de ser un enter positiu" in html
+    assert "A101" in html
+    assert "B201" in html
+
+
+def test_gs19_capacitat_minima_negativa(app, client):
+    _preparar_sales(
+        app,
+        [
+            ("A101", 4, ["pissarra"], 1),
+            ("B201", 10, ["projector"], 1),
+        ],
+    )
+    _iniciar_sessio_anna(app, client)
+
+    html = client.get("/sales?capacitat_min=-3").get_data(as_text=True)
+
+    assert "Error: la capacitat mínima ha de ser un enter positiu" in html
