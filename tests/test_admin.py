@@ -43,3 +43,41 @@ def test_gs12_administrador_al_panell_d_administracio(client):
     resposta = client.get("/admin/")
 
     assert resposta.status_code == 200
+
+
+def test_gs40_menu_de_navegacio_i_estils(app, client):
+    _crear_estudiant(app, "Anna", "anna@uab.cat", "clau12345")
+
+    resposta = client.get("/login")
+    html = resposta.get_data(as_text=True)
+
+    assert resposta.status_code == 200
+    assert 'href="/static/style.css"' in html
+    assert client.get("/static/style.css").status_code == 200
+    assert 'href="/login"' in html
+    assert 'href="/registre"' in html
+    assert 'href="/admin/"' not in html
+
+    client.post(
+        "/login",
+        data={"email": "anna@uab.cat", "contrasenya": "clau12345"},
+    )
+    html = client.get("/sales").get_data(as_text=True)
+
+    assert "Anna" in html
+    assert 'href="/sales"' in html
+    assert 'href="/reserves"' in html
+    assert 'href="/logout"' in html
+    assert 'href="/admin/"' not in html
+
+    client.get("/logout")
+    client.post(
+        "/login",
+        data={"email": "admin@unisales.cat", "contrasenya": "admin1234"},
+    )
+    html = client.get("/admin/").get_data(as_text=True)
+
+    assert 'href="/admin/"' in html
+    assert 'href="/sales"' in html
+    assert 'href="/reserves"' in html
+    assert 'href="/logout"' in html

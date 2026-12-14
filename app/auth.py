@@ -21,10 +21,12 @@ def get_usuari_actual():
     usuari_id = session.get("usuari_id")
     if usuari_id is None:
         return None
-    if "usuari" not in g:
-        g.usuari = get_db().execute(
+    usuari = g.get("usuari")
+    if usuari is None or usuari["id"] != usuari_id:
+        usuari = get_db().execute(
             "SELECT * FROM usuari WHERE id = ?", (usuari_id,)
         ).fetchone()
+        g.usuari = usuari
     return g.usuari
 
 
