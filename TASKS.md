@@ -37,7 +37,7 @@
 - [x] Tasca 1.41: Afegir a `tests/test_admin.py` la prova de l'escenari GS-40 (menú per rol i càrrega d'estils). (RF-40, RF-41)
 - [x] Tasca 1.42: Implementar a `app/admin.py` la ruta `/admin/sales` (GET i POST) per llistar totes les sales i donar-ne d'alta de noves amb nom, capacitat i equipament, amb les validacions corresponents i la seva plantilla. Enllaçar-ho des de `/admin/`. (RF-42, RF-43, RF-44)
 - [x] Tasca 1.43: Afegir a `tests/test_admin.py` les proves dels escenaris GS-41, GS-42 i GS-43. (RF-42, RF-43, RF-44)
-- [ ] Tasca 1.44: Executar tots els tests (`python3 -m pytest tests`) i comprovar que els escenaris GS-01 a GS-39 continuen passant (no regressió). (RF-40 a RF-44)
+- [x] Tasca 1.44: Executar tots els tests (`python3 -m pytest tests`) i comprovar que els escenaris GS-01 a GS-39 continuen passant (no regressió). (RF-40 a RF-44)
 
 ## Increment 2: normes, filtres i estadístiques
 
