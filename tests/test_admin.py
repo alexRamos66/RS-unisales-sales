@@ -185,3 +185,45 @@ def test_gs43_alta_de_sala_amb_nom_repetit(app, client):
         ).fetchone()
     assert despres == abans
     assert sala["capacitat"] == 4
+
+
+def test_gs44_modificacio_d_una_sala_existent(app, client):
+    client.post(
+        "/login",
+        data={"email": "admin@unisales.cat", "contrasenya": "admin1234"},
+    )
+
+    with app.app_context():
+        db = get_db()
+        sala_id = db.execute(
+            "SELECT id, capacitat FROM sala WHERE nom = ?", ("A101",)
+        ).fetchone()["id"]
+
+    resposta = client.post(
+        f"/admin/sales/{sala_id}/editar",
+        data={
+            "nom": "A101-Renovada",
+            "capacitat": "12",
+            "equipament": ["projector"],
+        },
+        follow_redirects=True,
+    )
+    html = resposta.get_data(as_text=True)
+
+    assert resposta.status_code == 200
+    assert "Sala actualitzada correctament" in html
+
+    with app.app_context():
+        db = get_db()
+        sala = db.execute(
+            "SELECT nom, capacitat FROM sala WHERE id = ?", (sala_id,)
+        ).fetchone()
+        equipaments = db.execute(
+            "SELECT e.nom FROM sala_equipament se "
+            "JOIN equipament e ON e.id = se.equipament_id "
+            "WHERE se.sala_id = ? ORDER BY e.nom",
+            (sala_id,),
+        ).fetchall()
+    assert sala["nom"] == "A101-Renovada"
+    assert sala["capacitat"] == 12
+    assert [fila["nom"] for fila in equipaments] == ["projector"]
