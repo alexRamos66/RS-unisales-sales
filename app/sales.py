@@ -19,6 +19,10 @@ def llistat():
         else:
             capacitat_min_valor = int(capacitat_min)
 
+    equipaments_demanats = [
+        e.strip() for e in request.args.getlist("equipament") if e.strip()
+    ]
+
     files_sales = db.execute(
         "SELECT id, nom, capacitat FROM sala WHERE activa = 1 ORDER BY nom"
     ).fetchall()
@@ -48,5 +52,12 @@ def llistat():
 
     if capacitat_min_valor is not None:
         sales = [s for s in sales if s["capacitat"] >= capacitat_min_valor]
+
+    if equipaments_demanats:
+        sales = [
+            s
+            for s in sales
+            if all(e in s["equipaments"] for e in equipaments_demanats)
+        ]
 
     return render_template("sales/llistat.html", sales=sales)
