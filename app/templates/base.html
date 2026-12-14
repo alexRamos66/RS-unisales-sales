@@ -4,22 +4,37 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block titol %}UniSales{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    {% if session.get('usuari_id') %}
-    <nav>
-        <a href="{{ url_for('reserves.llistat') }}">Reserves</a>
-    </nav>
-    {% endif %}
-    {% with missatges = get_flashed_messages() %}
-        {% if missatges %}
-        <ul class="missatges">
-            {% for missatge in missatges %}
-            <li>{{ missatge }}</li>
-            {% endfor %}
-        </ul>
-        {% endif %}
-    {% endwith %}
-    {% block contingut %}{% endblock %}
+    <header class="capcalera">
+        <a class="marca" href="{% if usuari_actual %}{{ url_for('sales.llistat') }}{% else %}{{ url_for('auth.login') }}{% endif %}">UniSales</a>
+        <nav class="navegacio">
+            {% if usuari_actual %}
+            <span class="usuari">{{ usuari_actual['nom'] }}</span>
+            <a href="{{ url_for('sales.llistat') }}">Sales</a>
+            <a href="{{ url_for('reserves.llistat') }}">Reserves</a>
+            {% if usuari_actual['rol'] == 'admin' %}
+            <a href="{{ url_for('admin.inici') }}">Administració</a>
+            {% endif %}
+            <a href="{{ url_for('auth.logout') }}">Tancar sessió</a>
+            {% else %}
+            <a href="{{ url_for('auth.login') }}">Inici de sessió</a>
+            <a href="{{ url_for('auth.registre') }}">Registre</a>
+            {% endif %}
+        </nav>
+    </header>
+    <main class="contingut">
+        {% with missatges = get_flashed_messages() %}
+            {% if missatges %}
+            <ul class="missatges">
+                {% for missatge in missatges %}
+                <li>{{ missatge }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        {% endwith %}
+        {% block contingut %}{% endblock %}
+    </main>
 </body>
 </html>

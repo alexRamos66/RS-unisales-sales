@@ -22,4 +22,8 @@ def create_app(config=None):
     app.register_blueprint(sales.bp)
     app.register_blueprint(reserves.bp)
 
+    @app.context_processor
+    def injectar_usuari_actual():
+        return {"usuari_actual": auth.get_usuari_actual()}
+
     return app

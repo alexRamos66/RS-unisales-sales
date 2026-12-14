@@ -33,7 +33,7 @@
 - [x] Tasca 1.29: Executar tots els tests (`python3 -m pytest tests`) i comprovar que passen, també els del bloc de Luka (no regressió). (RF-20 a RF-29)
 
 ### Bloc Alex: administració i acabat visual
-- [ ] Tasca 1.40: Crear el full d'estils `app/static/style.css` i millorar `app/templates/base.html` amb un menú de navegació dinàmic segons l'estat de sessió i el rol de l'usuari. (RF-40, RF-41)
+- [x] Tasca 1.40: Crear el full d'estils `app/static/style.css` i millorar `app/templates/base.html` amb un menú de navegació dinàmic segons l'estat de sessió i el rol de l'usuari. (RF-40, RF-41)
 - [ ] Tasca 1.41: Afegir a `tests/test_admin.py` la prova de l'escenari GS-40 (menú per rol i càrrega d'estils). (RF-40, RF-41)
 - [ ] Tasca 1.42: Implementar a `app/admin.py` la ruta `/admin/sales` (GET i POST) per llistar totes les sales i donar-ne d'alta de noves amb nom, capacitat i equipament, amb les validacions corresponents i la seva plantilla. Enllaçar-ho des de `/admin/`. (RF-42, RF-43, RF-44)
 - [ ] Tasca 1.43: Afegir a `tests/test_admin.py` les proves dels escenaris GS-41, GS-42 i GS-43. (RF-42, RF-43, RF-44)
