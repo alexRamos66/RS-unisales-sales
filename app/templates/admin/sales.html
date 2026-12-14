@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block titol %}Sales · Administració · UniSales{% endblock %}
+
+{% block contingut %}
+<h1>Gestió de sales</h1>
+
+<form method="post" action="{{ url_for('admin.sales') }}">
+    <label for="nom">Nom</label>
+    <input type="text" id="nom" name="nom" required>
+
+    <label for="capacitat">Capacitat</label>
+    <input type="number" id="capacitat" name="capacitat" min="1" required>
+
+    <fieldset>
+        <legend>Equipament</legend>
+        {% for equipament in equipaments %}
+        <label>
+            <input type="checkbox" name="equipament" value="{{ equipament }}">
+            {{ equipament }}
+        </label>
+        {% endfor %}
+    </fieldset>
+
+    <button type="submit">Crear sala</button>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Nom</th>
+            <th>Capacitat</th>
+            <th>Equipament</th>
+            <th>Estat</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for sala in sales %}
+        <tr>
+            <td>{{ sala.nom }}</td>
+            <td>{{ sala.capacitat }}</td>
+            <td>{{ sala.equipaments | join(', ') }}</td>
+            <td>{{ 'Activa' if sala.activa else 'Inactiva' }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
