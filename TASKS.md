@@ -66,5 +66,5 @@
 - [x] Tasca 2.42: Implementar a `app/admin.py` la ruta `/admin/sales/<int:sala_id>/estat` (POST) per activar o desactivar una sala existent i afegir el botó al llistat de `/admin/sales`. (RF-46)
 - [x] Tasca 2.43: Afegir a `tests/test_admin.py` la prova de l'escenari GS-45. (RF-46)
 - [x] Tasca 2.44: Implementar a `app/admin.py` la ruta `/admin/estadistiques` (GET) que mostra l'ocupació per sala (reserves no cancel·lades) i les franges horàries ordenades per demanda, amb la seva plantilla i enllaç des de `/admin/`. (RF-47)
-- [ ] Tasca 2.45: Afegir a `tests/test_admin.py` la prova de l'escenari GS-46. (RF-47)
+- [x] Tasca 2.45: Afegir a `tests/test_admin.py` la prova de l'escenari GS-46. (RF-47)
 - [ ] Tasca 2.46: Executar tots els tests (`python3 -m pytest tests`) i verificar que tots els escenaris GS-01 a GS-46 passen sense regressió. (RF-40 a RF-47)

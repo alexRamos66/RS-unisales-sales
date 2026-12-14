@@ -264,3 +264,57 @@ def test_gs45_desactivacio_i_reactivacio_d_una_sala(app, client):
             "SELECT activa FROM sala WHERE id = ?", (sala_id,)
         ).fetchone()["activa"]
     assert activa == 1
+
+
+def test_gs46_panell_estadistiques_ocupacio_i_franges(app, client):
+    client.post(
+        "/login",
+        data={"email": "admin@unisales.cat", "contrasenya": "admin1234"},
+    )
+
+    with app.app_context():
+        db = get_db()
+        a101 = db.execute("SELECT id FROM sala WHERE nom = ?", ("A101",)).fetchone()["id"]
+        b201 = db.execute("SELECT id FROM sala WHERE nom = ?", ("B201",)).fetchone()["id"]
+        usuari = db.execute("SELECT id FROM usuari WHERE email = ?", ("admin@unisales.cat",)).fetchone()["id"]
+        db.execute(
+            "INSERT INTO reserva (usuari_id, sala_id, data, hora_inici, hora_fi, estat, creada_el) "
+            "VALUES (?, ?, '2026-03-11', 10, 12, 'activa', '2026-03-10 09:00:00')",
+            (usuari, a101),
+        )
+        db.execute(
+            "INSERT INTO reserva (usuari_id, sala_id, data, hora_inici, hora_fi, estat, creada_el) "
+            "VALUES (?, ?, '2026-03-12', 10, 11, 'completada', '2026-03-10 09:00:00')",
+            (usuari, b201),
+        )
+        db.execute(
+            "INSERT INTO reserva (usuari_id, sala_id, data, hora_inici, hora_fi, estat, creada_el) "
+            "VALUES (?, ?, '2026-03-13', 16, 17, 'activa', '2026-03-10 09:00:00')",
+            (usuari, a101),
+        )
+        db.execute(
+            "INSERT INTO reserva (usuari_id, sala_id, data, hora_inici, hora_fi, estat, creada_el) "
+            "VALUES (?, ?, '2026-03-14', 10, 11, 'cancel·lada', '2026-03-10 09:00:00')",
+            (usuari, a101),
+        )
+        db.commit()
+
+    resposta = client.get("/admin/estadistiques")
+    html = resposta.get_data(as_text=True)
+
+    assert resposta.status_code == 200
+    assert "A101" in html
+    assert "B201" in html
+
+    # recompte per sala (cancel·lada no compta): A101=2, B201=1
+    pos_a101 = html.find("A101")
+    pos_b201 = html.find("B201")
+    assert pos_a101 != -1 and pos_b201 != -1
+    assert "2" in html[pos_a101:pos_a101 + 120]
+    assert "1" in html[pos_b201:pos_b201 + 120]
+
+    # franges ordenades per demanda: 10:00 (2) abans que 16:00 (1)
+    pos_10 = html.find("10:00")
+    pos_16 = html.find("16:00")
+    assert pos_10 != -1 and pos_16 != -1
+    assert pos_10 < pos_16
